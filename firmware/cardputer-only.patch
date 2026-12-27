@@ -1,0 +1,72 @@
+diff --git a/main/Kconfig.projbuild b/main/Kconfig.projbuild
+index a259644..bb4d892 100644
+--- a/main/Kconfig.projbuild
++++ b/main/Kconfig.projbuild
+@@ -1,5 +1,13 @@
+ menu "ESP-SDR transport"
+ 
++    config ESP_SDR_CARDPUTER
++        bool "Cardputer-Adv headless receiver"
++        depends on IDF_TARGET_ESP32S3
++        default n
++        help
++            Prevent the general-purpose GPIO command and bulk GPIO
++            reconfiguration on a board with integrated peripherals.
++
+     config ESP_SDR_UART_ENABLED
+         bool "Burst UART0 I/Q transport" if !IDF_TARGET_ESP32 && !IDF_TARGET_ESP32C2
+         depends on IDF_TARGET_ESP32H2 || IDF_TARGET_ESP32C2 || IDF_TARGET_ESP32C5 || IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32 || IDF_TARGET_ESP32S2 || IDF_TARGET_ESP32S3 || IDF_TARGET_ESP32C61 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32S31
+diff --git a/main/common/burst_gpio.c b/main/common/burst_gpio.c
+index b926e96..68d8578 100644
+--- a/main/common/burst_gpio.c
++++ b/main/common/burst_gpio.c
+@@ -54,6 +54,10 @@ static uint64_t excluded_pins(void) {
+ }
+ 
+ void burst_gpio_init(void) {
++#if CONFIG_ESP_SDR_CARDPUTER
++    /* Cardputer pins are wired to the LCD, keyboard, SD and power circuit. */
++    return;
++#endif
+     available = SOC_GPIO_VALID_OUTPUT_GPIO_MASK & ~excluded_pins();
+     for (unsigned pin = 0; pin < SOC_GPIO_PIN_COUNT; ++pin) {
+         uint64_t bit = PIN(pin);
+diff --git a/main/targets/esp32s3/receiver.c b/main/targets/esp32s3/receiver.c
+index 86ab500..e2b3179 100644
+--- a/main/targets/esp32s3/receiver.c
++++ b/main/targets/esp32s3/receiver.c
+@@ -465,7 +465,9 @@ static bool ring_command(const char *line) {
+ 
+ static void handle_command(char *line) {
+     if (burst_version_command(line)) return;
++#if !CONFIG_ESP_SDR_CARDPUTER
+     if (burst_gpio_command(line)) return;
++#endif
+ #ifdef FILTER_REGISTER_PROBE
+     if (filter_probe_command(line)) return;
+ #endif
+@@ -481,7 +483,11 @@ static void handle_command(char *line) {
+     unsigned rate __attribute__((unused)); /* only the diagnostic probes use it */
+     char extra;
+     if (!strcmp(line, "CAPS")) {
+-        reply("CAPS VERSION GPIO UARTBAUD RXLIMITS SERIALLEASE "
++        reply("CAPS VERSION "
++#if !CONFIG_ESP_SDR_CARDPUTER
++              "GPIO "
++#endif
++              "UARTBAUD RXLIMITS SERIALLEASE "
+ #if CONFIG_ESP_SDR_UART_ENABLED
+               "DUALSERIAL "
+ #endif
+diff --git a/sdkconfig.defaults.cardputer b/sdkconfig.defaults.cardputer
+new file mode 100644
+index 0000000..1a72dcd
+--- /dev/null
++++ b/sdkconfig.defaults.cardputer
+@@ -0,0 +1,6 @@
++# Cardputer / Cardputer-Adv: use USB Serial/JTAG only and preserve peripheral pins.
++# Apply AFTER sdkconfig.defaults.esp32s3; create a fresh build directory.
++# CONFIG_ESPTOOLPY_FLASHSIZE_2MB is not set
++CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
++CONFIG_ESP_SDR_CARDPUTER=y
++# CONFIG_ESP_SDR_UART_ENABLED is not set

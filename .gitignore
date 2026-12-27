@@ -1,0 +1,11 @@
+/.sdk/
+/.venv/
+/private-backup/
+/data/
+/build/
+/esp-sdr-source/build-cardputer/
+*.bin
+*.csv
+*.db*
+*.log
+__pycache__/

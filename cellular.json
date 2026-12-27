@@ -1,0 +1,7 @@
+{
+  "sequence": [
+    {"band": "lte_b1", "gain": 35, "dwell": 15},
+    {"band": "lte_b1_ul", "gain": 40, "dwell": 15},
+    {"band": "lte_b41", "gain": 40, "dwell": 15}
+  ]
+}

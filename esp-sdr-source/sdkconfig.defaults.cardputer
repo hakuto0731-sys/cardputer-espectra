@@ -1,0 +1,6 @@
+# Cardputer / Cardputer-Adv: use USB Serial/JTAG only and preserve peripheral pins.
+# Apply AFTER sdkconfig.defaults.esp32s3; create a fresh build directory.
+# CONFIG_ESPTOOLPY_FLASHSIZE_2MB is not set
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESP_SDR_CARDPUTER=y
+# CONFIG_ESP_SDR_UART_ENABLED is not set
