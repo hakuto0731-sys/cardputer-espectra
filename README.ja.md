@@ -18,6 +18,7 @@
 **初めての方へ**　[Cardputer導入手順](INSTALL.ja.md)。
 Cardputer-Advでは外付け機器を外し、同ガイドの手順1〜3を済ませてから、このページの最短手順の2へ戻ってください。
 手元の開発環境を使う場合は [このPCの操作メモ](LOCAL.ja.md) を参照してください。
+書き込み後のモニター起動は [導入手順の動作確認](INSTALL.ja.md) に記載しています。
 
 対象: M5Stack Cardputer-Adv (ESP32-S3FN8 / 8 MB Flash)。通常の Cardputer も同系統の SoC だが未検証。
 

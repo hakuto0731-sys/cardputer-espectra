@@ -72,8 +72,30 @@ idf.py -C .\esp-sdr-source -B .\esp-sdr-source\build-cardputer -p $port flash
 ```
 
 `INFO: S3SDR`、`LOOK`、`LOOKMAX`、`TRANSPORT USB`、`OK`を確認します。
-連続監視は `monitor-cellular.cmd $port` を実行し、ブラウザで http://127.0.0.1:8765/ を開きます。
-停止は `stop-cellular.cmd` です。記録はPC側の `data/cellular/` に保存されます。
+連続監視は、動作確認を行ったPowerShellとは別のPowerShellで起動します。
+
+```powershell
+cd D:\dev\m5_cardputer\cardputer-espectra
+.\monitor-cellular.cmd $port
+```
+
+このウィンドウは起動したままにします。さらに別のPowerShellでブラウザを開きます。
+
+```powershell
+Start-Process "http://127.0.0.1:8765/"
+```
+
+手動でブラウザを開く場合は、`http://127.0.0.1:8765/` に移動します。
+書き込み後にCOM番号が変わった場合は、次で確認して `$port` を設定し直します。
+
+```powershell
+& $py -m serial.tools.list_ports -v
+$port = "COM6"
+.\monitor-cellular.cmd $port
+```
+
+停止は別のPowerShellで `.\stop-cellular.cmd` を実行します。
+記録はCardputerではなくPC側の `data/cellular/` に保存されます。
 
 ## 6. 復元
 
